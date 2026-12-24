@@ -24,6 +24,7 @@ run "webhook (72 checks)"          node tests/webhook.test.mjs
 run "confidentiality (47 checks)"  node tests/confidentiality.test.mjs
 run "captured real Clio bytes (25)"  node tests/captured.test.mjs
 run "deployed function logging (12)"  node tests/function.test.mjs
+run "matter to model (26 checks)"     node tests/matter-model.test.mjs
 
 printf "%-40s " "live against real Clio (25 checks)"
 if [ -f .tokens.json ]; then
@@ -92,6 +93,11 @@ mutate "confidentiality allowlist" \
   src/lib/confidentiality.mjs tests/confidentiality.test.mjs \
   "    if (allowlist.includes(key)) kept[key] = value;" \
   "    if (true) kept[key] = value;"
+
+mutate "raw matter sent to the model" \
+  src/lib/matter-model.mjs tests/matter-model.test.mjs \
+  "{ role: 'user', content: outbound }," \
+  "{ role: 'user', content: JSON.stringify(matter) },"
 
 mutate "secret headers logged in the clear" \
   api/clio-webhook.js tests/function.test.mjs \
